@@ -1,0 +1,40 @@
+RewriteEngine On
+RewriteBase /
+
+# Permitir PUT y DELETE
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Habilitar métodos HTTP adicionales
+RewriteCond %{REQUEST_METHOD} ^(PUT|DELETE|PATCH)$
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Ruta /api/login -> api/login.php
+RewriteRule ^api/login$ api/login.php [L,QSA]
+
+# Ruta /api/projects/{id}/members/{uid} -> api/members.php?project_id={id}&user_id={uid} (DELETE)
+RewriteRule ^api/projects/([0-9]+)/members/([0-9]+)$ api/members.php?project_id=$1&user_id=$2 [L,QSA]
+
+# Ruta /api/projects/{id}/members -> api/members.php?project_id={id} (GET, POST)
+RewriteRule ^api/projects/([0-9]+)/members$ api/members.php?project_id=$1 [L,QSA]
+
+# Ruta /api/projects/{id}/phases -> api/phases.php?project_id={id} (GET, POST)
+RewriteRule ^api/projects/([0-9]+)/phases$ api/phases.php?project_id=$1 [L,QSA]
+
+# Ruta /api/phases/{id} -> api/phases.php?id={id} (PUT, DELETE)
+RewriteRule ^api/phases/([0-9]+)$ api/phases.php?id=$1 [L,QSA]
+
+# Ruta /api/projects/{id} GET -> api/projects_detail.php?id={id}
+RewriteCond %{REQUEST_METHOD} GET
+RewriteRule ^api/projects/([0-9]+)$ api/projects_detail.php?id=$1 [L,QSA]
+
+# Ruta /api/projects/{id} PUT, DELETE -> api/projects.php?id={id}
+RewriteCond %{REQUEST_METHOD} (PUT|DELETE)
+RewriteRule ^api/projects/([0-9]+)$ api/projects.php?id=$1 [L,QSA]
+
+# Ruta /api/projects -> api/projects.php (GET, POST)
+RewriteRule ^api/projects$ api/projects.php [L,QSA]
+
+# Ruta /api/users -> api/users.php (GET)
+RewriteRule ^api/users$ api/users.php [L,QSA]
