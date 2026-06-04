@@ -1,13 +1,24 @@
-# TÉRMINOS DE LICENCIA DE EVALUACIÓN TÉCNICA
+TÉRMINOS DE USO DE LA PRUEBA TÉCNICA
 
-Este software y su código fuente asociado (en adelante, "el Software") son propiedad exclusiva del Autor (el candidato). El Software ha sido desarrollado únicamente como una prueba técnica dentro del proceso de selección de personal para **Origami Soluciones** (o sus representantes).
+El presente software y su código fuente han sido desarrollados por el candidato exclusivamente para su evaluación dentro del proceso de selección de Origami Soluciones.
 
-Al acceder, descargar, inspeccionar o ejecutar este Software, la entidad evaluadora acepta los siguientes términos:
+Al acceder, revisar o ejecutar este proyecto, la entidad evaluadora acepta las siguientes condiciones:
 
-1. **Licencia de Uso Limitado**: Se concede a la entidad evaluadora una licencia no exclusiva, no transferible y temporal para compilar, ejecutar e inspeccionar el código fuente del Software con el único propósito de evaluar las habilidades técnicas del candidato.
-2. **Prohibición de Uso Comercial y Operativo**: Queda estrictamente prohibido el uso de este Software, total o parcialmente, para fines comerciales, de producción, uso operativo interno o como base para el desarrollo de productos o servicios propios de la empresa evaluadora.
-3. **Prohibición de Distribución y Modificación**: No se permite la distribución, sublicenciamiento, modificación con fines comerciales o puesta a disposición de terceros de este Software sin el consentimiento expreso y por escrito del Autor.
-4. **Revocación de Acceso**: El Autor se reserva el derecho de solicitar la eliminación del código fuente de los sistemas de la empresa evaluadora en cualquier momento tras la finalización del proceso de evaluación.
-5. **Propiedad Intelectual**: Todos los derechos de propiedad intelectual, derechos de autor y patentes sobre el diseño, base de datos y código del Software pertenecen exclusivamente al Autor.
+Uso Exclusivo para Evaluación
+El software se proporciona únicamente con fines de revisión y evaluación técnica de las capacidades profesionales del candidato.
 
-El incumplimiento de estos términos constituirá una violación de los derechos de propiedad intelectual del Autor y dará lugar a las acciones legales pertinentes.
+Restricción de Uso Comercial
+No está permitido utilizar total o parcialmente el código, la arquitectura, los componentes o las funcionalidades desarrolladas para fines comerciales, operativos o productivos sin autorización previa y por escrito del autor.
+
+Restricción de Distribución
+El código fuente no podrá ser redistribuido, publicado ni compartido con terceros ajenos al proceso de evaluación sin el consentimiento expreso del autor.
+
+Propiedad Intelectual
+Todos los derechos de autor y demás derechos de propiedad intelectual sobre el software, su código fuente y la documentación asociada pertenecen exclusivamente al autor.
+
+Finalización del Proceso
+Una vez finalizado el proceso de evaluación, se recomienda la eliminación de las copias del proyecto que ya no sean necesarias para fines de selección.
+
+
+Autor: Marcos Oliveira
+Fecha: Junio de 2026
