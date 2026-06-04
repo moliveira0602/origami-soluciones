@@ -46,7 +46,7 @@ foreach ($routes[$request_method] ?? [] as $route) {
         // Extrai IDs das rotas
         if (isset($matches[1])) $_GET['id'] = $matches[1];
         if (isset($matches[2])) $_GET['user_id'] = $matches[2];
-        if (isset($matches[1]) && strpos($file, 'phases.php') !== false) $_GET['project_id'] = $matches[1];
+        if (isset($matches[1]) && strpos($file, 'phases.php') !== false && strpos($request_uri, '/projects/') !== false) $_GET['project_id'] = $matches[1];
 
         require __DIR__ . $file;
         $handled = true;

@@ -145,7 +145,7 @@ $usuario = getUsuarioActual();
 
 </main>
 
-<div id="globalLoader" class="loading-overlay d-none">
+<div id="globalLoader" class="loading-overlay">
     <div class="spinner-glow-container">
         <div class="spinner-border text-primary" role="status"></div>
         <span class="mt-3 text-glow-loader">Cargando...</span>
@@ -447,8 +447,11 @@ function renderFases(fases) {
         const upDisabled = index === 0 ? 'disabled' : '';
         const downDisabled = index === fases.length - 1 ? 'disabled' : '';
 
+        const isMember = currentMiembros.some(m => parseInt(m.usuario_id) === currentUser.id);
+        const canReorder = isManager || isMember;
+
         let actionsHtml = '';
-        if (isManager) {
+        if (canReorder) {
             actionsHtml = `
                 <div class="d-flex gap-1">
                     <button class="btn btn-sm btn-outline-secondary" ${upDisabled} onclick="movePhase(${f.id}, 'move_up')" title="Subir">
@@ -457,9 +460,11 @@ function renderFases(fases) {
                     <button class="btn btn-sm btn-outline-secondary" ${downDisabled} onclick="movePhase(${f.id}, 'move_down')" title="Bajar">
                         <i class="bi bi-arrow-down"></i>
                     </button>
+                    ${isManager ? `
                     <button class="btn btn-sm btn-outline-danger" onclick="deletePhase(${f.id})" title="Eliminar">
                         <i class="bi bi-trash"></i>
                     </button>
+                    ` : ''}
                 </div>
             `;
         }

@@ -266,7 +266,7 @@ $usuario = getUsuarioActual();
 
 </main>
 
-<div id="globalLoader" class="loading-overlay d-none">
+<div id="globalLoader" class="loading-overlay">
     <div class="spinner-glow-container">
         <div class="spinner-border text-primary" role="status"></div>
         <span class="mt-3 text-glow-loader">Cargando...</span>

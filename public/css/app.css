@@ -439,3 +439,63 @@ body {
         display: none;
     }
 }
+
+/* Estilos personalizados para los enlaces del menú de navegación */
+.navbar-links-custom {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.navbar-links-custom .nav-item {
+    margin: 0;
+}
+
+.navbar-links-custom .nav-link {
+    color: var(--gray-600) !important;
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 0.6rem 1.1rem !important;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    border: 1px solid transparent;
+}
+
+.navbar-links-custom .nav-link i {
+    font-size: 1.1rem;
+    transition: transform 0.2s ease;
+}
+
+.navbar-links-custom .nav-link:hover {
+    color: var(--primary) !important;
+    background-color: rgba(22, 163, 74, 0.06);
+    border-color: rgba(22, 163, 74, 0.1);
+}
+
+.navbar-links-custom .nav-link:hover i {
+    transform: translateY(-1px);
+}
+
+.navbar-links-custom .nav-link.active {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    border-color: transparent;
+}
+
+.navbar-links-custom .nav-link.active i {
+    color: #ffffff !important;
+}
+
+/* Contenedor del perfil de usuario */
+.user-profile-badge {
+    border: 1px solid var(--gray-200);
+    padding: 4px 12px 4px 6px;
+    border-radius: 24px;
+    background-color: var(--gray-100);
+}

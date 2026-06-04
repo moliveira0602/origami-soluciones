@@ -108,13 +108,12 @@ $(function() {
                     window.location.href = '/views/dashboard.php';
                 } else {
                     showToast(resp.message, 'error');
+                    $('#globalLoader').addClass('d-none');
                 }
             },
             error: function(xhr) {
                 const resp = xhr.responseJSON || { message: 'Error de conexión' };
                 showToast(resp.message, 'error');
-            },
-            complete: function() {
                 $('#globalLoader').addClass('d-none');
             }
         });

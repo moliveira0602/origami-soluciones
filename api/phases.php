@@ -111,7 +111,68 @@ if ($project_id !== null) {
             validateRequestCsrf();
             $input = getJsonInput();
 
-            // Colaborador: solo puede cambiar el campo 'completada'
+            // 1. Si es reordenamiento (move_up / move_down)
+            if (isset($input['action']) && in_array($input['action'], ['move_up', 'move_down'])) {
+                // Verificar si tiene permiso para reordenar
+                $is_authorized = false;
+                if ($usuario['rol'] === 'administrador') {
+                    $is_authorized = true;
+                } elseif ($usuario['rol'] === 'jefe_proyecto' && $responsable_id === $usuario['id']) {
+                    $is_authorized = true;
+                } else {
+                    // Verificar pertenencia al proyecto
+                    $stmtCheck = $pdo->prepare("SELECT COUNT(*) FROM proyecto_miembro WHERE proyecto_id = ? AND usuario_id = ?");
+                    $stmtCheck->execute([$project_id, $usuario['id']]);
+                    if ($stmtCheck->fetchColumn() > 0) {
+                        $is_authorized = true;
+                    }
+                }
+
+                if (!$is_authorized) {
+                    jsonError('Acceso denegado. No tienes permisos para reordenar fases en este proyecto.', 403);
+                }
+
+                // Normalizar/secuenciar el orden de todas las fases del proyecto
+                $stmtAll = $pdo->prepare("SELECT id FROM fases WHERE proyecto_id = ? ORDER BY orden ASC, id ASC");
+                $stmtAll->execute([$project_id]);
+                $allFases = $stmtAll->fetchAll(PDO::FETCH_COLUMN);
+
+                $currentIndex = array_search($id, $allFases);
+
+                if ($currentIndex !== false) {
+                    $targetIndex = null;
+                    if ($input['action'] === 'move_up' && $currentIndex > 0) {
+                        $targetIndex = $currentIndex - 1;
+                    } elseif ($input['action'] === 'move_down' && $currentIndex < count($allFases) - 1) {
+                        $targetIndex = $currentIndex + 1;
+                    }
+
+                    if ($targetIndex !== null) {
+                        $temp = $allFases[$currentIndex];
+                        $allFases[$currentIndex] = $allFases[$targetIndex];
+                        $allFases[$targetIndex] = $temp;
+
+                        $pdo->beginTransaction();
+                        try {
+                            $idx = 1;
+                            foreach ($allFases as $fid) {
+                                $stmtUpdateOrder = $pdo->prepare("UPDATE fases SET orden = ? WHERE id = ?");
+                                $stmtUpdateOrder->execute([$idx++, $fid]);
+                            }
+                            $pdo->commit();
+                            jsonResponse(['message' => 'Fases reordenadas exitosamente.']);
+                        } catch (PDOException $e) {
+                            $pdo->rollBack();
+                            jsonError('Error al guardar el nuevo orden: ' . $e->getMessage(), 500);
+                        }
+                    } else {
+                        jsonResponse(['message' => 'No es posible mover más allá en esa dirección.']);
+                    }
+                }
+                jsonError('Fase no encontrada en el proyecto.', 400);
+            }
+
+            // 2. Si es una actualización normal (marcar completada o edición de campos)
             if ($usuario['rol'] === 'colaborador') {
                 // Verificar membresía
                 $stmtCheck = $pdo->prepare("SELECT COUNT(*) FROM proyecto_miembro WHERE proyecto_id = ? AND usuario_id = ?");
@@ -140,52 +201,10 @@ if ($project_id !== null) {
                 jsonResponse(['message' => 'Fase actualizada exitosamente (estado completada).']);
             } 
             
-            // Administrador / Jefe Proyecto (responsable): pueden editar todos los campos y reordenar
+            // Administrador / Jefe Proyecto (responsable): pueden editar todos los campos
             else {
                 if ($usuario['rol'] === 'jefe_proyecto' && $responsable_id !== $usuario['id']) {
                     jsonError('Acceso denegado. Solo el responsable del proyecto puede editar esta fase.', 403);
-                }
-
-                // Verificar si la acción es subir o bajar (reordenamiento)
-                if (isset($input['action']) && in_array($input['action'], ['move_up', 'move_down'])) {
-                    // Normalizar/secuenciar el orden de todas las fases del proyecto
-                    $stmtAll = $pdo->prepare("SELECT id FROM fases WHERE proyecto_id = ? ORDER BY orden ASC, id ASC");
-                    $stmtAll->execute([$project_id]);
-                    $allFases = $stmtAll->fetchAll(PDO::FETCH_COLUMN);
-
-                    $currentIndex = array_search($id, $allFases);
-
-                    if ($currentIndex !== false) {
-                        $targetIndex = null;
-                        if ($input['action'] === 'move_up' && $currentIndex > 0) {
-                            $targetIndex = $currentIndex - 1;
-                        } elseif ($input['action'] === 'move_down' && $currentIndex < count($allFases) - 1) {
-                            $targetIndex = $currentIndex + 1;
-                        }
-
-                        if ($targetIndex !== null) {
-                            $temp = $allFases[$currentIndex];
-                            $allFases[$currentIndex] = $allFases[$targetIndex];
-                            $allFases[$targetIndex] = $temp;
-
-                            $pdo->beginTransaction();
-                            try {
-                                $idx = 1;
-                                foreach ($allFases as $fid) {
-                                    $stmtUpdateOrder = $pdo->prepare("UPDATE fases SET orden = ? WHERE id = ?");
-                                    $stmtUpdateOrder->execute([$idx++, $fid]);
-                                }
-                                $pdo->commit();
-                                jsonResponse(['message' => 'Fases reordenadas exitosamente.']);
-                            } catch (PDOException $e) {
-                                $pdo->rollBack();
-                                jsonError('Error al guardar el nuevo orden: ' . $e->getMessage(), 500);
-                            }
-                        } else {
-                            jsonResponse(['message' => 'No es posible mover más allá en esa dirección.']);
-                        }
-                    }
-                    jsonError('Fase no encontrada en el proyecto.', 400);
                 }
 
                 $nombre = $input['nombre'] ?? $fase['nombre'];
@@ -203,8 +222,6 @@ if ($project_id !== null) {
                     jsonError('El nombre de la fase no puede estar vacío.', 400);
                 }
 
-                // Si se solicita reordenar, podemos reordenar el resto
-                // De momento actualizamos el registro
                 $stmtUpdate = $pdo->prepare("
                     UPDATE fases 
                     SET nombre = ?, descripcion = ?, orden = ?, completada = ?, fecha_completado = ?
